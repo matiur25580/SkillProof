@@ -12,3 +12,11 @@ Use synthetic data only. Do not submit real identity documents, government ident
 - Verification tokens are random bearer secrets returned once; only SHA-256 hashes are stored. Public responses omit learner reference and identity data.
 - Use only opaque, non-identifying learner references. Do not store learner names, contact details, government IDs or evidence documents.
 - Public verification is a database status lookup, not cryptographic signature verification or proof of identity/accreditation. Audit events remain append-oriented, not tamper-proof.
+
+## Milestone 3 credential controls
+- Credential list/detail/issue/revoke operations are scoped to the authenticated user's active organization membership; the client organization ID is only a selector.
+- Read access is available to owner/admin/issuer/registrar/viewer; issue and revoke are restricted to owner/admin/issuer/registrar.
+- Credential serial numbers are unique per tenant. Credential records store opaque learner references rather than requiring names or email addresses.
+- Verification uses 256-bit random URL-safe tokens. Only SHA-256 token hashes are stored; public lookup discloses no learner reference, identity or contact details.
+- Revocation is a guarded issued-to-revoked transition with actor, timestamp and reason; issue/revoke actions emit organization-scoped audit events.
+- The public token is a bearer secret. This workflow is not cryptographic signing, accreditation validation, learner-consent management or legal proof of qualification. Audit events are not tamper-proof. Use synthetic data only.
