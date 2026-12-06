@@ -18,7 +18,16 @@ All routes are prefixed with `/api/v1`. JSON errors use `{ error: { code, messag
 
 The organization ID in a route or `X-Organization-Id` header is only a selector. The API verifies an active membership for the authenticated user on every tenant-scoped request. No client-supplied role is trusted.
 
-## Health
+
+## Credential lifecycle — Milestone 3
+- `GET /organizations/:organizationId/credentials?page=&limit=&status=&q=&learnerReference=` — tenant-scoped, paginated registry; all active organization roles can read.
+- `POST /organizations/:organizationId/credentials` — owner/admin/issuer/registrar; body: `serialNumber,learnerReference,credentialTitle,credentialType`, optional `description,skills,criteria,issuedAt,expiresAt`. Returns a one-time verification token.
+- `GET /organizations/:organizationId/credentials/:credentialId` — tenant-scoped credential detail.
+- `POST /organizations/:organizationId/credentials/:credentialId/revoke` — owner/admin/issuer/registrar; body: `reason`.
+- `GET /credentials/verify/:token` — public lookup; returns minimal credential metadata and valid/revoked/expired status without learner identity or reference.
+
+Credential serial numbers are unique within an organization. The raw verification token is returned once and is not stored. Public verification tokens are bearer secrets and should be distributed only through intended channels.
+\n## Health
 - `GET /health/live`
 - `GET /health/ready`
 - `GET /api/v1/platform`
