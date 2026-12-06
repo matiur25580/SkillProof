@@ -1,0 +1,1 @@
+import type{Types}from"mongoose";declare global{namespace Express{interface Request{auth?:{userId:string;sessionId:string};membership?:{organizationId:Types.ObjectId;userId:Types.ObjectId;role:string;status:string}}}}export{};

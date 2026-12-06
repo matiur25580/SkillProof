@@ -1,17 +1,23 @@
-# SkillProof architecture — Milestone 1
-
-## Product boundary
-SkillProof is designed to support digital credential records and competency verification between credential issuers, learners and relying parties such as employers. The initial milestone establishes the application platform only; it does not yet create credentials or verify qualifications.
+# SkillProof architecture
 
 ## Runtime
-- React 19, TypeScript and Vite provide the web application shell.
-- Node.js 22, Express 5 and TypeScript provide the API boundary.
-- MongoDB and Mongoose are the persistence foundation.
-- Zod validates environment configuration and future request boundaries.
-- Pino provides structured logs with credential/identity-related redaction paths.
+- React 19, TypeScript and Vite web client.
+- Node.js 22, Express 5 and TypeScript API.
+- MongoDB/Mongoose persistence.
+- Zod environment and request validation; Pino structured logging with identity/credential redaction.
 
-## Planned domain boundaries
-Issuer organizations and authorized issuer users; credential definitions and issued credential records; learner-controlled sharing/consent; verification requests and outcomes; evidence references; expiry/revocation status; audit events. These are design boundaries, not implemented capabilities in this milestone.
+## Milestone 2 domain boundaries
+- User: normalized unique email, display name, scrypt password hash and account status.
+- Organization: issuer/institution/employer tenant, unique slug and lifecycle status.
+- Membership: organization-user relationship, role and active/suspended state; unique compound index.
+- RefreshSession: hashed opaque refresh token, expiry, revocation and rotation counter.
+- AuditEvent: organization-scoped actor/action/target metadata, append-oriented in application code.
 
-## Trust and provenance principles
-Future verification must distinguish issuer provenance, subject consent, record integrity, expiry and revocation. A database record alone is not proof of a real-world qualification. No blockchain, external institution registry, cryptographic signature infrastructure or identity provider is integrated by this foundation.
+## Authentication lifecycle
+Registration provisions user, organization and owner membership with compensating cleanup if a later write fails. Passwords use scrypt with per-password random salt. Access tokens are short-lived HMAC-SHA256 signed tokens. Refresh secrets are random opaque values; only HMAC hashes are persisted. Refresh rotation atomically matches the prior token hash and replaces it. The refresh secret is an HttpOnly SameSite=Strict cookie; the browser keeps access tokens in memory and refreshes after reload.
+
+## Tenant authorization
+Authenticated identity comes from the verified access token and active server-side session. Tenant selection comes from a route parameter or X-Organization-Id selector, but authorization is established only by a fresh active membership lookup and active organization check. The selected role is checked by route middleware. Never accept a user ID, role or tenant ID in a request body as proof of authority.
+
+## Planned later boundaries
+Credential definitions/issuance, subject consent, verifiable presentation, evidence references, expiry/revocation, cryptographic signing/key management and external issuer trust registries are not implemented here. A stored claim is not, by itself, proof of a real-world qualification.
