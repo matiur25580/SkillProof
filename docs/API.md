@@ -27,7 +27,8 @@ The organization ID in a route or `X-Organization-Id` header is only a selector.
 - `GET /credentials/verify/:token` — public lookup; returns minimal credential metadata and valid/revoked/expired status without learner identity or reference.
 
 Credential serial numbers are unique within an organization. The raw verification token is returned once and is not stored. Public verification tokens are bearer secrets and should be distributed only through intended channels.
-\n## Health
+
+## Health
 - `GET /health/live`
 - `GET /health/ready`
 - `GET /api/v1/platform`
