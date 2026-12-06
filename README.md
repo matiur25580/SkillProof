@@ -38,3 +38,12 @@ This milestone does not implement credential issuance, credential signing or cry
 - Public verification discloses credential and issuer details only; it never exposes the learner reference or learner identity.
 - Issuer workspace includes credential issuance, search, status filtering, and revocation controls.
 - Use opaque non-identifying learner references and synthetic data only. This is database-backed status verification, not cryptographic proof or independent issuer accreditation.
+
+
+## Milestone 4 — Verification analytics & credential governance
+- Public verification checks for known credentials are recorded as privacy-minimal events: organization, credential reference, outcome and timestamp only.
+- Tenant-scoped verification history with pagination and outcome filtering for all active organization roles.
+- Reporting summaries for valid, expired and revoked checks over a bounded 30-day default window (maximum 90 days).
+- Unknown tokens are not retained; raw verification tokens, token hashes, learner references, IP addresses and user-agent values are not included in event records.
+- Verification activity workspace for issuer teams.
+- Metrics count recorded checks, not unique people, and do not establish independent proof of qualification.
