@@ -21,3 +21,9 @@ Authenticated identity comes from the verified access token and active server-si
 
 ## Planned later boundaries
 Credential definitions/issuance, subject consent, verifiable presentation, evidence references, expiry/revocation, cryptographic signing/key management and external issuer trust registries are not implemented here. A stored claim is not, by itself, proof of a real-world qualification.
+
+## Credential issuance and verification — Milestone 3
+- Credential records are organization-scoped and carry a per-organization unique serial number, opaque learner reference, award metadata, issue/expiry dates, status and issuer attribution.
+- Authenticated tenant APIs use the existing requireAuth + requireOrganization + role middleware; organization IDs are selectors and never authority.
+- Public verification resolves a random 256-bit token by SHA-256 hash and returns issuer/award metadata without learner identifiers.
+- Revocation is a one-way issued-to-revoked transition and records an organization-scoped audit event.
