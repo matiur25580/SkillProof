@@ -27,3 +27,10 @@ Credential definitions/issuance, subject consent, verifiable presentation, evide
 - Authenticated tenant APIs use the existing requireAuth + requireOrganization + role middleware; organization IDs are selectors and never authority.
 - Public verification resolves a random 256-bit token by SHA-256 hash and returns issuer/award metadata without learner identifiers.
 - Revocation is a one-way issued-to-revoked transition and records an organization-scoped audit event.
+
+
+## Verification analytics and governance — Milestone 4
+- A successful public token match creates a `VerificationEvent` containing only organizationId, credentialId, outcome and checkedAt.
+- Unknown tokens are not logged because they cannot be safely attributed to an organization. No raw token, token hash, learner reference, IP address or user-agent is persisted in analytics.
+- Organization verification history is protected by authenticated membership and role middleware, bounded to a 90-day query window, paginated and grouped by valid/expired/revoked outcome.
+- Analytics represent recorded checks, not unique verifiers or real-world award authenticity.

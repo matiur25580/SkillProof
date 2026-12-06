@@ -35,3 +35,8 @@ Credential serial numbers are unique within an organization. The raw verificatio
 
 ## Not yet available
 Credential issuance, credential verification, credential revocation, learner consent/share, external issuer registry, cryptographic signing and evidence upload are not implemented in Milestone 2.
+
+
+## Verification analytics — Milestone 4
+- `GET /organizations/:organizationId/verification-events?page=1&limit=25&outcome=valid&from=&to=` — authenticated active organization members; paginated event history and outcome counts. Defaults to the previous 30 days and rejects ranges longer than 90 days.
+- A public `GET /credentials/verify/:token` request that matches an existing credential records a minimal event with outcome `valid`, `expired` or `revoked`. Unknown token attempts are not retained.
