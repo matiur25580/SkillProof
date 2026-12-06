@@ -15,6 +15,16 @@ React 19 + TypeScript + Vite, Express 5 + TypeScript, MongoDB/Mongoose, validate
 - Organization-scoped append-oriented audit events for organization and membership changes.
 - Session logout/revocation and active-session checks.
 
+
+## Milestone 3 — Credential issuance and verification
+- Tenant-scoped credential registry with pagination, search and status filters.
+- Organization-unique serial numbers and opaque learner references; no learner name/email is required in the registry.
+- Issuance and revocation restricted to owner/admin/issuer/registrar roles; viewers can read.
+- 256-bit one-time verification tokens; only SHA-256 token hashes are stored.
+- Public verification returns credential metadata and valid/revoked/expired status without disclosing learner reference or identity.
+- Issuance and revocation append organization-scoped audit events.
+- Responsive credential desk with role-aware actions and one-time verification URL copy.
+
 ## Local development
 Copy `.env.example` to `.env`, replace `AUTH_TOKEN_SECRET` with a unique random value of at least 32 characters, start MongoDB, run `npm install`, then `npm run dev` and `npm run dev:web`. API: http://localhost:4000; web: http://localhost:5173.
 
