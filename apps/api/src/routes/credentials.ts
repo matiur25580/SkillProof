@@ -18,7 +18,7 @@ router.post("/organizations/:organizationId/credentials",requireAuth,requireOrga
  const verificationToken=randomBytes(32).toString("base64url");
  const credential=await Credential.create({...input,organizationId:req.membership!.organizationId,issuedAt,verificationTokenHash:tokenHash(verificationToken),issuedBy:req.auth!.userId});
  await audit(req,"credential.issued",String(credential._id),{serialNumber:credential.serialNumber,credentialType:credential.credentialType});
- const organization=await Organization.findById(req.membership!.organizationId).select("name").lean();
+ const organization:any=await Organization.findById(req.membership!.organizationId).select("name").lean();
  res.status(201).json({credential:{id:String(credential._id),serialNumber:credential.serialNumber,learnerReference:credential.learnerReference,credentialTitle:credential.credentialTitle,credentialType:credential.credentialType,description:credential.description,skills:credential.skills,criteria:credential.criteria,issuedAt:credential.issuedAt,expiresAt:credential.expiresAt,status:credential.status},verification:{token:verificationToken,path:"/api/v1/credentials/verify/:token",issuer:organization?.name}});
  }catch(error:any){if(error?.code===11000){res.status(409).json({error:{code:"CREDENTIAL_SERIAL_EXISTS",message:"That serial number is already used in this organization"}});return;}next(error);}});
 router.get("/organizations/:organizationId/credentials/:credentialId",requireAuth,requireOrganization,allowRoles("owner","admin","issuer","registrar","viewer"),async(req,res,next)=>{try{
@@ -34,9 +34,9 @@ router.post("/organizations/:organizationId/credentials/:credentialId/revoke",re
  }catch(e){next(e);}});
 router.get("/credentials/verify/:token",async(req,res,next)=>{try{
  const token=String(req.params.token??"");if(!/^[A-Za-z0-9_-]{40,60}$/.test(token)){res.status(404).json({error:{code:"CREDENTIAL_NOT_FOUND",message:"No matching credential was found"}});return;}
- const credential=await Credential.findOne({verificationTokenHash:tokenHash(token)}).select("organizationId serialNumber credentialTitle credentialType description skills criteria issuedAt expiresAt status revokedAt").lean();
+ const credential:any=await Credential.findOne({verificationTokenHash:tokenHash(token)}).select("organizationId serialNumber credentialTitle credentialType description skills criteria issuedAt expiresAt status revokedAt").lean();
  if(!credential){res.status(404).json({error:{code:"CREDENTIAL_NOT_FOUND",message:"No matching credential was found"}});return;}
- const organization=await Organization.findOne({_id:credential.organizationId,status:"active"}).select("name").lean();
+ const organization:any=await Organization.findOne({_id:credential.organizationId,status:"active"}).select("name").lean();
  if(!organization){res.status(404).json({error:{code:"CREDENTIAL_NOT_FOUND",message:"No matching credential was found"}});return;}
  const expired=Boolean(credential.expiresAt&&credential.expiresAt<=new Date());
  res.json({verified:credential.status==="issued"&&!expired,status:credential.status==="revoked"?"revoked":expired?"expired":"valid",credential:{serialNumber:credential.serialNumber,title:credential.credentialTitle,type:credential.credentialType,description:credential.description,skills:credential.skills,criteria:credential.criteria,issuedAt:credential.issuedAt,expiresAt:credential.expiresAt},issuer:organization.name,checkedAt:new Date().toISOString(),privacy:"This public response does not disclose the learner reference or learner identity."});
