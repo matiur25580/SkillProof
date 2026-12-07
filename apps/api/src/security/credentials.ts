@@ -7,7 +7,7 @@ import{createHmac,randomBytes,scrypt as scryptCallback,timingSafeEqual}from"node
   const payloadBytes=Buffer.from(payload,"base64url"),supplied=Buffer.from(suppliedText,"base64url");
   if(payloadBytes.toString("base64url")!==payload||supplied.toString("base64url")!==suppliedText)return null;
   const input=parts[0]+"."+payload;
-  const expected=Buffer.from(signature(input));
+  const expected=Buffer.from(signature(input),"base64url");
   if(expected.length!==supplied.length||!timingSafeEqual(expected,supplied))return null;
   const claims=JSON.parse(payloadBytes.toString()) as Partial<AccessClaims>;
   const nowSeconds=Math.floor(now/1000);
