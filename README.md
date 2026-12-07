@@ -47,3 +47,58 @@ This milestone does not implement credential issuance, credential signing or cry
 - Unknown tokens are not retained; raw verification tokens, token hashes, learner references, IP addresses and user-agent values are not included in event records.
 - Verification activity workspace for issuer teams.
 - Metrics count recorded checks, not unique people, and do not establish independent proof of qualification.
+
+
+---
+
+## Enterprise project guide
+
+### Product positioning
+People and learning teams maintain competency frameworks, skills evidence, structured assessments, gap analysis and workforce development records.
+
+### Capability map
+- Skills intelligence command center
+- Role and competency framework
+- Employee skills profiles
+- Evidence and credential register
+- Assessment campaign planner
+- Reviewer evaluation workspace
+- Skills gap analysis
+- Learning pathway recommendations
+- Certification expiry tracker
+- Talent mobility opportunities
+- Workforce capability analytics
+- Assessment audit history
+
+### Architecture and engineering approach
+Build on the repository's existing React, TypeScript, Express and MongoDB/Mongoose foundation. Keep domain rules and authorization in the API, validate untrusted input at boundaries, and preserve tenant scope and auditable workflow decisions where implemented.
+
+### Security and operational guidance
+- Keep production secrets outside source control; use managed secret injection and HTTPS.
+- Apply least privilege, bounded pagination, validated lifecycle transitions and server-side authorization.
+- Treat the frontend as a user-experience layer, not a security boundary.
+- The feature and integration boundaries documented in the milestone notes remain authoritative.
+
+### Quality gates
+Run the repository's documented typecheck, test, lint/format and build commands before release. Verify CI against the exact commit being reviewed.
+
+### Industry-aligned roadmap candidates
+Potential future investments include SSO/MFA, lifecycle-based provisioning, event-driven integrations with retry/idempotency contracts, richer observability and service objectives, accessibility verification, retention controls, recovery exercises and threat-model review. These are candidates, not claims of delivered functionality.
+
+## Illustrative dashboard gallery
+The 12 dashboard concepts below are arranged in a **single vertical column**. All records, counts and chart values are fictional sample data. These are illustrative mockups, not captured product screenshots, live metrics or proof that every pictured workflow is implemented.
+
+![SkillProof — 12 illustrative dashboard concepts](docs/assets/dashboard-gallery.svg)
+
+1. **Skills intelligence command center** — A concept view showing the workflow context, operational signals and review priorities for skills intelligence command center.
+2. **Role and competency framework** — A concept view showing the workflow context, operational signals and review priorities for role and competency framework.
+3. **Employee skills profiles** — A concept view showing the workflow context, operational signals and review priorities for employee skills profiles.
+4. **Evidence and credential register** — A concept view showing the workflow context, operational signals and review priorities for evidence and credential register.
+5. **Assessment campaign planner** — A concept view showing the workflow context, operational signals and review priorities for assessment campaign planner.
+6. **Reviewer evaluation workspace** — A concept view showing the workflow context, operational signals and review priorities for reviewer evaluation workspace.
+7. **Skills gap analysis** — A concept view showing the workflow context, operational signals and review priorities for skills gap analysis.
+8. **Learning pathway recommendations** — A concept view showing the workflow context, operational signals and review priorities for learning pathway recommendations.
+9. **Certification expiry tracker** — A concept view showing the workflow context, operational signals and review priorities for certification expiry tracker.
+10. **Talent mobility opportunities** — A concept view showing the workflow context, operational signals and review priorities for talent mobility opportunities.
+11. **Workforce capability analytics** — A concept view showing the workflow context, operational signals and review priorities for workforce capability analytics.
+12. **Assessment audit history** — A concept view showing the workflow context, operational signals and review priorities for assessment audit history.
