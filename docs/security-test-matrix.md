@@ -22,3 +22,8 @@ This matrix records automated regression coverage and assurance gaps. A passing 
 - `npm run build`
 
 Database-dependent authorization and tenant-isolation checks must run against an isolated test database; do not substitute mocks for production authorization guarantees.
+
+
+## Verification timestamp consistency
+
+Public credential verification captures one check timestamp and uses it for expiry evaluation, the persisted verification event and the response. Boundary tests cover exact expiry, immediately-before-expiry, revoked precedence and credentials without expiry. This is a point-in-time status check; it does not provide a distributed transaction spanning a concurrent revocation and the HTTP response.

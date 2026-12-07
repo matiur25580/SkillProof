@@ -3,6 +3,7 @@ const router=Router();
 const issueSchema=z.object({serialNumber:z.string().trim().min(3).max(64).regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/),learnerReference:z.string().trim().min(3).max(120).regex(/^[A-Za-z0-9._:-]+$/),credentialTitle:z.string().trim().min(3).max(180),credentialType:z.enum(["certificate","diploma","degree","micro_credential","badge"]),description:z.string().trim().max(1000).default(""),skills:z.array(z.string().trim().min(1).max(80)).max(20).default([]),criteria:z.string().trim().max(2000).default(""),issuedAt:z.coerce.date().optional(),expiresAt:z.coerce.date().nullable().optional()}).strict();
 const scope=(req:any)=>({organizationId:req.membership!.organizationId});
 const tokenHash=(token:string)=>createHash("sha256").update(token).digest("hex");
+export function credentialVerificationOutcome(status:string,expiresAt:Date|null|undefined,checkedAt:Date){const expired=Boolean(expiresAt&&expiresAt<=checkedAt);return status==="revoked"?"revoked":expired?"expired":"valid";}
 async function audit(req:any,action:string,id:string,metadata:Record<string,unknown>={}){await AuditEvent.create({organizationId:req.membership!.organizationId,actorUserId:req.auth!.userId,action,targetType:"credential",targetId:id,metadata});}
 router.get("/organizations/:organizationId/credentials",requireAuth,requireOrganization,allowRoles("owner","admin","issuer","registrar","viewer"),async(req,res,next)=>{try{
  const page=Math.max(1,Math.min(10000,Number(req.query.page)||1)),limit=Math.max(1,Math.min(100,Number(req.query.limit)||25));
@@ -38,9 +39,9 @@ router.get("/credentials/verify/:token",async(req,res,next)=>{try{
  if(!credential){res.status(404).json({error:{code:"CREDENTIAL_NOT_FOUND",message:"No matching credential was found"}});return;}
  const organization:any=await Organization.findOne({_id:credential.organizationId,status:"active"}).select("name").lean();
  if(!organization){res.status(404).json({error:{code:"CREDENTIAL_NOT_FOUND",message:"No matching credential was found"}});return;}
- const expired=Boolean(credential.expiresAt&&credential.expiresAt<=new Date());
- const outcome=credential.status==="revoked"?"revoked":expired?"expired":"valid";
- await VerificationEvent.create({organizationId:credential.organizationId,credentialId:credential._id,outcome,checkedAt:new Date()});
- res.json({verified:outcome==="valid",status:outcome,credential:{serialNumber:credential.serialNumber,title:credential.credentialTitle,type:credential.credentialType,description:credential.description,skills:credential.skills,criteria:credential.criteria,issuedAt:credential.issuedAt,expiresAt:credential.expiresAt},issuer:organization.name,checkedAt:new Date().toISOString(),privacy:"This public response does not disclose the learner reference or learner identity."});
+ const checkedAt=new Date();
+ const outcome=credentialVerificationOutcome(credential.status,credential.expiresAt,checkedAt);
+ await VerificationEvent.create({organizationId:credential.organizationId,credentialId:credential._id,outcome,checkedAt});
+ res.json({verified:outcome==="valid",status:outcome,credential:{serialNumber:credential.serialNumber,title:credential.credentialTitle,type:credential.credentialType,description:credential.description,skills:credential.skills,criteria:credential.criteria,issuedAt:credential.issuedAt,expiresAt:credential.expiresAt},issuer:organization.name,checkedAt:checkedAt.toISOString(),privacy:"This public response does not disclose the learner reference or learner identity."});
  }catch(e){next(e);}});
 export default router;
