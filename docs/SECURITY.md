@@ -1,14 +1,29 @@
-# Security baseline — Milestones 1 and 2
+# Security baseline — current implementation
 
-Implemented: Helmet, explicit CORS origin, 32 KB JSON body limit, disabled Express fingerprint, Zod environment validation, Pino redaction, scrypt password hashing with random salts, HMAC-SHA256 short-lived access tokens, random opaque refresh tokens persisted as HMAC hashes, atomic refresh rotation, HttpOnly SameSite=Strict refresh cookie, session revocation, active user/session checks, server-side tenant membership checks, role authorization, unique membership index and organization-scoped audit events.
+## Implemented controls
 
-Important boundaries: access tokens are bearer credentials; use TLS. Configure a unique high-entropy AUTH_TOKEN_SECRET in every environment and plan key rotation. The current refresh cookie uses SameSite=Strict and the API is designed for a same-site deployment; a cross-site deployment requires an explicit CSRF strategy and cookie review. There is no rate limiting, MFA/SSO, password reset, invitation delivery, account lockout, independent security assessment, credential signing or cryptographic verification. Refresh token replay is rejected after rotation, but family-wide replay detection is not implemented. Organization creation cleanup is compensating logic, not transactional. Audit records are append-oriented, not tamper-proof.
+- Helmet security headers, explicit CORS origin, 32 KB strict JSON body limit and disabled Express fingerprint.
+- Zod environment and request validation; structured logging with sensitive-field redaction.
+- Scrypt password hashing with per-password salts.
+- HMAC-SHA256 short-lived access tokens; active user and refresh-session checks on authenticated requests.
+- Opaque refresh tokens stored as hashes, atomic rotation and logout revocation; HttpOnly SameSite=Strict cookie.
+- Server-side active membership and organization status checks for tenant access; role-based authorization.
+- Tenant-scoped credential queries, organization-unique serials, opaque verification bearer tokens stored only as SHA-256 hashes.
+- Public verification response excludes learner reference and identity; analytics events are privacy-minimal.
+- Organization-scoped application audit events for supported credential and membership actions.
 
-Use synthetic data only. Do not submit real identity documents, government identifiers, learner records or private qualification evidence until the necessary privacy, retention and security controls are reviewed.
+## Important limitations and deployment requirements
 
+Access tokens are bearer credentials; use TLS. Configure a unique high-entropy `AUTH_TOKEN_SECRET` for every environment and plan key rotation. The refresh cookie is SameSite=Strict and designed for same-site deployment; cross-site use requires explicit CSRF design and cookie review.
 
-## Milestone 4 verification analytics controls
-- Verification analytics are tenant-scoped and require a current authenticated organization membership; organization IDs are selectors, not authority.
-- Events store only organization ID, credential ID, outcome and timestamp. No verification token, token hash, learner reference, IP address or user-agent is stored in the analytics record.
-- Unknown token attempts are not logged. Reporting is paginated and date-bounded to 90 days.
-- Counts represent recorded verification checks, not unique people, and do not prove issuer accreditation, learner identity or award correctness.
+Not implemented: rate limiting, MFA/SSO, password reset, invitation delivery, account lockout, refresh-token family replay detection, issuer accreditation, cryptographic credential signing/proof verification, learner consent/share, evidence upload, independently immutable audit storage or independent security assessment. Organization creation uses compensating cleanup rather than a database transaction. Audit records are append-oriented by application convention, not tamper-proof.
+
+Use synthetic data only. Do not submit real learner records, identity documents or private qualification evidence before privacy, retention and security controls are reviewed.
+
+## Milestone 4 analytics boundaries
+
+- Analytics require authenticated active organization membership and are filtered by server-resolved tenant ID.
+- Event documents contain organization ID, credential ID, outcome and timestamp; no token, token hash, learner reference, IP address or user-agent is included.
+- Unknown verification attempts are not retained.
+- Reporting is paginated and bounded to a maximum 90-day window.
+- Counts represent recorded verification checks, not unique people or proof of credential validity beyond the application's current status model.
