@@ -7,4 +7,4 @@ const schema=new Schema({
 },{versionKey:false});
 schema.index({organizationId:1,checkedAt:-1});
 schema.index({organizationId:1,outcome:1,checkedAt:-1});
-export const VerificationEvent=(models.VerificationEvent as Model<any>|undefined)??model<any>("VerificationEvent",schema);
+export const VerificationEvent=((models.VerificationEvent as Model<any>|undefined)??model<any>("VerificationEvent",schema)) as Model<any>;
