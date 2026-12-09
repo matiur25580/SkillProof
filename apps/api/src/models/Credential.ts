@@ -20,4 +20,4 @@ const schema=new Schema({
 schema.index({organizationId:1,serialNumber:1},{unique:true});
 schema.index({organizationId:1,learnerReference:1,issuedAt:-1});
 schema.index({organizationId:1,status:1,issuedAt:-1});
-export const Credential=(models.Credential as Model<any>|undefined)??model<any>("Credential",schema);
+export const Credential=((models.Credential as unknown as Model<any>|undefined)??model<any>("Credential",schema)) as unknown as Model<any>;
