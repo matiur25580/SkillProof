@@ -3,7 +3,7 @@ import mongoose from"mongoose";
 import request from"supertest";
 import{app}from"../src/app.js";
 import{createAccessToken,createRefreshToken,hashRefreshToken}from"../src/security/credentials.js";
-import{AuditEvent,Credential,Membership,Organization,RefreshSession,User}from"../src/models/index.js";
+import{AuditEvent}from"../src/models/AuditEvent.js";import{Credential}from"../src/models/Credential.js";import{Membership}from"../src/models/Membership.js";import{Organization}from"../src/models/Organization.js";import{RefreshSession}from"../src/models/RefreshSession.js";import{User}from"../src/models/User.js";
 
 const configuredUri=process.env.MONGODB_URI;
 const mongoUri=configuredUri?.replace(/\/[^/?]+(?=\?|$)/,"/skillproof_credential_workflow_test");
