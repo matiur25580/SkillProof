@@ -36,7 +36,7 @@ The organization ID is a selector, not authority. Every tenant route resolves an
 | POST | `/organizations/:organizationId/credentials/:credentialId/revoke` | Owner/admin/issuer/registrar | Body: `reason` (5–500 chars); one-way revocation |
 | GET | `/credentials/verify/:token` | Public | Verifies a one-time opaque token and returns minimal credential metadata and valid/expired/revoked status |
 
-Credential types: certificate, diploma, degree, micro_credential, badge. Serial numbers are unique within an organization. Expiry, when supplied, must be later than issue date. Verification tokens are random bearer secrets returned once; only SHA-256 token hashes are stored. Public verification omits learner reference and identity. Unknown or malformed tokens return the same not-found contract.
+Credential types: certificate, diploma, degree, micro_credential, badge. Serial numbers are unique within an organization. Credential creation and revocation are committed together with their audit events in MongoDB transactions, requiring a replica set or sharded cluster. Expiry, when supplied, must be later than issue date. Verification tokens are random bearer secrets returned once; only SHA-256 token hashes are stored. Public verification omits learner reference and identity. Unknown or malformed tokens return the same not-found contract.
 
 ## Verification analytics
 
