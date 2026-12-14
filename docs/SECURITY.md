@@ -11,6 +11,7 @@
 - Tenant-scoped credential queries, organization-unique serials, opaque verification bearer tokens stored only as SHA-256 hashes.
 - Public verification response excludes learner reference and identity; analytics events are privacy-minimal.
 - Organization-scoped application audit events for supported credential and membership actions.
+- Credential issuance and revocation update their credential state and append the corresponding audit event in one MongoDB transaction; concurrent revocation attempts have a single winner.
 
 ## Important limitations and deployment requirements
 
@@ -27,3 +28,7 @@ Use synthetic data only. Do not submit real learner records, identity documents 
 - Unknown verification attempts are not retained.
 - Reporting is paginated and bounded to a maximum 90-day window.
 - Counts represent recorded verification checks, not unique people or proof of credential validity beyond the application's current status model.
+
+
+## Transaction requirements for credential lifecycle
+Credential issuance and revocation require MongoDB replica-set or sharded-cluster transaction support. Docker Compose and CI initialize a single-node replica set for local development and integration tests. A standalone MongoDB server is not sufficient for these transactional operations. The audit collection remains application-level append-oriented and is not tamper-proof.
